@@ -89,3 +89,18 @@ Payload:
   "value": 42,
   "timestamp": "..."
 }
+
+
+
+
+
+| Priorität | Frage                                                                                          | Warum wichtig?                                                              |
+| --------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Hoch      | **1. Wo läuft der NDT, und wo liegt der Quellcode?**                                           | Damit du die Implementierung und Konfiguration überhaupt untersuchen kannst |
+| Hoch      | **2. Wie bekommt der NDT aktuell seine Netzwerkdaten?** REST, gNMI, Kafka, Datenbank, Dateien? | Bestimmt, wie wir Kafka anbinden                                            |
+| Hoch      | **3. Welche Daten benötigt der NDT genau?** Topologie, Interface-Counter, Link-Status, Flows?  | Bestimmt, welche Topics und Felder tatsächlich erforderlich sind            |
+| Hoch      | **4. Verwaltet der NDT bereits einen internen Zustand, und wie aktualisiert er diesen?**       | Damit wir nicht unnötig einen zweiten State Manager bauen                   |
+| Mittel    | **5. Kann der NDT einzelne Updates verarbeiten, oder benötigt er vollständige Snapshots?**     | Wichtig für die gNMI-Datenverarbeitung                                      |
+| Mittel    | **6. Kann der NDT bereits Steuerentscheidungen treffen und an Ryu weitergeben?**               | Bestimmt den Integrationsaufwand für die Control Pipeline                   |
+| Mittel    | **7. In welcher Sprache und mit welchen Schnittstellen wurde er implementiert?**               | Hilft bei der Auswahl von Kafka-Clients und Adaptern                        |
+| Mittel    | **8. Was passiert bei einem Neustart? Kann der NDT seinen Zustand wiederherstellen?**          | Relevant für Kafka Replay und spätere State Topics                          |
