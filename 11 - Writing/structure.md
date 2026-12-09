@@ -59,3 +59,90 @@
     - 8.3 Einfluss konkurrierender Flow-Last
     - 8.4 Verhalten bei Lastspitzen und Störungen
     - 8.5 Zusammenfassung der Messergebnisse
+
+
+
+
+**A. Latency and performance isolation**
+
+Was passiert mit der Latenz kleiner, zeitkritischer Nachrichten, wenn parallel hochfrequente Flow-Telemetrie durch dieselbe Kafka-Infrastruktur übertragen wird?
+
+Dafür hast du bereits dein Baseline-vs.-Load-Benchmarkkonzept.
+
+**B. Synchronization quality and data freshness**
+
+Welche Auswirkungen haben Nachrichtenverzögerungen, Rückstaus und Lastspitzen auf das Alter und die Vollständigkeit der Daten, die den NDT erreichen?
+
+Das wäre ein nächster Schritt über reine Kafka-Benchmarks hinaus, sofern du passende Messpunkte implementieren kannst.
+
+**C. Fault detection and observability**
+
+Kannst du durch Heartbeats, Consumer Lag, Zeitstempel und weitere Metriken unterscheiden, ob beispielsweise ein Netzwerkgerät, die Telemetrie-Pipeline oder der NDT selbst ein Problem hat?
+
+Das könnte eine eigenständige Untersuchung werden, wenn du gezielt Fehler injizierst und die Erkennung gegen bekannte Fehlerzustände überprüfst.
+
+
+
+1. **Virtuelles statt physisches Testbed:** Sie verwenden Containerlab mit virtuellen Arista-cEOS-Switches. Du verwendest reale Juniper-QFX-Hardware.
+
+2. **Anderes NDT-Modell:** Sie verwenden **DigSiNet** mit mehreren digitalen _Siblings_. Ihr verwendet **RouteNet-Fermi**, ein GNN-basiertes Modell.
+
+3. **Keine Flow- oder Paketdaten:** Sie übertragen gNMI-Konfigurations- und Monitoringdaten, einschließlich Interface-Zählern. **Flow-/Paketdaten werden im Experiment nicht übertragen.** Eine eigenständige Untersuchung von Queue-Metriken ist ebenfalls nicht dokumentiert.
+
+
+
+4. **Filterung:** Sie können bereits **vor Kafka** über gNMI bestimmte Pfade auswählen und verfügen zusätzlich über konfigurierbare Filter in DigSiNet. Es kommt also **nicht grundsätzlich alles ungefiltert in Kafka an**. Was sie nicht dokumentieren, ist deine fachlich getrennte Topic-Struktur, mit der Consumer gezielt Datenklassen abonnieren können.
+
+
+
+5. **Keine Untersuchung konkurrierender High-Volume-Streams:** Sie untersuchen gNMI-Datenmengen, CPU-Last und Änderungslatenzen. **Nicht untersucht wird, wie hochvolumige Flow-Daten in einem Kafka-Topic die Latenz zeitkritischer Nachrichten in anderen Topics beeinflussen.**
+
+
+
+**Deine wichtigsten Abgrenzungsmöglichkeiten:** reales Testbed, anderer NDT, tatsächliche Flow-Datenintegration, semantisch getrennte Kafka-Topics und insbesondere **Performance- und Synchronisationsmessungen unter konkurrierender Last**.
+
+https://dl.ifip.org/db/conf/cnsm/cnsm2024/1571066376.pdf
+
+
+
+Ein besonders interessantes Ergebnis aus González-Sánchez et al. (2025): In deren Experimenten konnte die Datenerfassung wesentlich mehr gNMI-Ereignisse verarbeiten als die anschließende Materialisierung im NDT. Der Engpass lag also nicht zwangsläufig beim Message Broker, sondern bei einem späteren Verarbeitungsschritt.
+
+d197for5662m48.cloudfront.net
+
+**Das könnte für deine Arbeit entscheidend sein.** Du könntest systematisch untersuchen, wo die Synchronisationsverzögerung tatsächlich entsteht: bei der Erfassung, im Netzwerktransport, bei Kafka, im Consumer oder bei der Übernahme in den NDT
+
+
+
+### RQ1 — Performance under Concurrent Load
+
+How does concurrent high-volume flow telemetry affect the latency, throughput, and delivery reliability of time-sensitive messages in a shared event-streaming infrastructure for Network Digital Twins?
+
+### RQ2 — Network Transport and Synchronization Quality
+
+How do telemetry transport conditions, particularly dedicated versus shared network transport, affect the timeliness and completeness of network-state updates delivered to a Network Digital Twin?
+
+### RQ3 — Synchronization Health and Fault Detection
+
+To what extent can telemetry freshness, message broker metrics, and component health indicators be used to derive an interpretable synchronization health status and distinguish between predefined network and telemetry pipeline failures?
+
+
+
+
+**RQ1: Was passiert innerhalb der Messaging-Infrastruktur?**
+
+Du untersuchst unterschiedliche Kafka-Lastprofile auf mehreren Topics. Du vergleichst Baseline und zusätzliche Flow-Last, beispielsweise mit p50/p95/p99, Durchsatz, Timeouts und erfolgreich empfangenen Nachrichten.
+
+Du kannst dafür zunächst synthetische Flow-Daten einsetzen. Die Resultate dürfen dann aber nicht als Messungen mit realem sFlow bezeichnet werden.
+
+**RQ2: Welchen Einfluss hat das zugrunde liegende Netzwerk?**
+
+Du vergleichst beispielsweise Telemetrieübertragung über ein dediziertes Managementnetz mit der Übertragung über ein gemeinsam genutztes und belastetes Netzwerk.
+
+Interessant sind dabei Netzwerküberlastung, Transportverzögerungen, zusätzliche Telemetriebandbreite und Datenaktualität am NDT-Eingang.
+
+**RQ3: Können wir erkennen, wenn die Synchronisation gestört ist?**
+
+Du entwickelst einen nachvollziehbaren Health-Indikator aus beispielsweise Heartbeats, Consumer Lag, Datenalter und Verbindungszuständen.
+
+Anschließend prüfst du mit kontrollierten Fehlern, ob dein System Störungen erkennt und zwischen definierten Fehlerursachen unterscheiden kann.
+
